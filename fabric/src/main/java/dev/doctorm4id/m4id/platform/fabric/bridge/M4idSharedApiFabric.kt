@@ -83,7 +83,7 @@ class M4idSharedApiFabric : M4idSharedApi {
             set(value) {
                 field = value
                 if (value != null) {
-                    pendingClientMessages.forEach(value)
+                    pendingClientMessages.forEach { value(it) }
                     pendingClientMessages.clear()
                 }
             }
