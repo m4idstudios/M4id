@@ -141,4 +141,6 @@ dependencies {
 
     implementation(kotlin("stdlib"))
     include(kotlin("stdlib"))
+
+    include("org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3")
 }
