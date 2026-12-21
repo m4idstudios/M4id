@@ -39,12 +39,16 @@ class M4idSharedApiFabric : M4idSharedApi {
 
     override fun <M : M4idMsg> registerClientMessage(serializer: KSerializer<M>, id: CustomPacketPayload.Type<M>): Boolean {
         PayloadTypeRegistry.playS2C().register(id, serializer.toSimplePacketCodec())
-        if (!isOnClient()) {
-            return true
-        }
+        if (!isOnClient()) return true
 
         @Suppress("UNCHECKED_CAST")
-        return clientMessageRegistrar?.invoke(id as CustomPacketPayload.Type<out M4idMsg>) ?: true
+        val type = id as CustomPacketPayload.Type<out M4idMsg>
+        val registrar = clientMessageRegistrar
+        if (registrar == null) {
+            pendingClientMessages += type
+            return true
+        }
+        return registrar(type)
     }
 
     override fun <M : M4idMsg> registerServerMessage(serializer: KSerializer<M>, id: CustomPacketPayload.Type<M>): Boolean {
@@ -73,7 +77,17 @@ class M4idSharedApiFabric : M4idSharedApi {
     }
 
     companion object {
+        private val pendingClientMessages = mutableListOf<CustomPacketPayload.Type<out M4idMsg>>()
+
         var clientMessageRegistrar: ((CustomPacketPayload.Type<out M4idMsg>) -> Boolean)? = null
+            set(value) {
+                field = value
+                if (value != null) {
+                    pendingClientMessages.forEach(value)
+                    pendingClientMessages.clear()
+                }
+            }
+
         var clientMessageSender: ((M4idMsg) -> Unit)? = null
     }
 }
