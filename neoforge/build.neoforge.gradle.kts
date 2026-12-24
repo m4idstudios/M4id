@@ -139,13 +139,7 @@ dependencies {
     // implementation(libs.moulberry.mixinconstraints)
     // jarJar(libs.moulberry.mixinconstraints)
     implementation("thedarkcolour:kotlinforforge-neoforge:${prop("deps.neoforge-language-kotlin")}")
-
-    implementation("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0")
-    jarJar("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:[1.6.0,)") {
-        version {
-            prefer("1.6.0")
-        }
-    }
+    jarJar("thedarkcolour:kotlinforforge-neoforge:${prop("deps.neoforge-language-kotlin")}")
 
     implementation(libs.serialization.core)
     implementation(libs.serialization.json)
